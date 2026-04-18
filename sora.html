@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yosuga no Sora • In Solitude, Where We Are Least Alone</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Playfair+Display:wght@700&amp;display=swap');
+
+        :root {
+            --sky-blue: #00d4ff;
+            --deep-navy: #001122;
+            --glow-pink: #ff69b4;
+            --soft-white: #f8f8ff;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+            background: linear-gradient(180deg, #001122 0%, #0a1f2f 30%, #112233 100%);
+            color: var(--soft-white);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ULTRA COOL ANIMATED SKY BACKGROUND */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(0, 212, 255, 0.25) 0%, transparent 60%),
+                radial-gradient(circle at 80% 70%, rgba(255, 105, 180, 0.2) 0%, transparent 60%),
+                linear-gradient(transparent, rgba(10, 31, 47, 0.6));
+            animation: skyBreath 40s infinite ease-in-out;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        @keyframes skyBreath {
+            0%,100% { opacity: 0.85; }
+            50% { opacity: 1; }
+        }
+
+        /* Floating clouds */
+        .cloud {
+            position: fixed;
+            background: rgba(255,255,255,0.08);
+            border-radius: 50%;
+            filter: blur(8px);
+            z-index: -1;
+            animation: drift linear infinite;
+        }
+
+        /* Sakura storm - now even denser */
+        .sakura {
+            position: fixed;
+            top: -50px;
+            font-size: 1.8rem;
+            pointer-events: none;
+            animation: sakuraFall linear infinite;
+            z-index: 9999;
+            text-shadow: 0 0 12px #ff69b4;
+        }
+
+        @keyframes sakuraFall {
+            to {
+                transform: translateY(110vh) rotate(1080deg);
+            }
+        }
+
+        header {
+            background: rgba(0, 17, 34, 0.97);
+            backdrop-filter: blur(16px);
+            border-bottom: 4px solid var(--sky-blue);
+            padding: 1rem 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-family: 'Playfair Display', serif;
+            font-size: 2.4rem;
+            font-weight: 700;
+            letter-spacing: -3px;
+            color: var(--sky-blue);
+            text-shadow: 
+                0 0 20px var(--sky-blue),
+                0 0 40px var(--glow-pink);
+        }
+
+        .logo::after {
+            content: "ヨスガノソラ";
+            font-size: 1.4rem;
+            letter-spacing: 4px;
+            opacity: 0.95;
+            margin-left: 8px;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255,105,180,0.15);
+            padding: 6px 18px;
+            border-radius: 9999px;
+            font-size: 0.95rem;
+            color: #ff69b4;
+            font-weight: 600;
+        }
+
+        main {
+            max-width: 1480px;
+            margin: 2rem auto;
+            padding: 0 5%;
+            display: flex;
+            gap: 2.5rem;
+        }
+
+        .player-container {
+            flex: 1;
+            background: #000;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 
+                0 0 60px -10px var(--sky-blue),
+                0 30px 60px -20px rgba(255,105,180,0.6);
+            position: relative;
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%;
+        }
+
+        video {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            object-fit: cover;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Cinematic vignette + scanline */
+        .player-container::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(circle, transparent 60%, rgba(0,0,0,0.6) 100%);
+            z-index: 2;
+            opacity: 0.4;
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 25px;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .episode-header {
+            background: rgba(0,17,34,0.9);
+            padding: 14px 24px;
+            border-radius: 16px;
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            pointer-events: auto;
+        }
+
+        .now-playing {
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: var(--sky-blue);
+        }
+
+        .route-tag {
+            background: var(--glow-pink);
+            color: #001122;
+            padding: 4px 14px;
+            border-radius: 9999px;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .controls-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            background: rgba(0,17,34,0.85);
+            padding: 14px 30px;
+            border-radius: 9999px;
+            margin: 0 auto;
+            width: fit-content;
+            pointer-events: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .btn {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 9999px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn:hover {
+            background: var(--sky-blue);
+            color: #001122;
+            transform: scale(1.1);
+        }
+
+        .sidebar {
+            width: 360px;
+            background: rgba(0,17,34,0.95);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 30px 60px -20px rgba(0,212,255,0.4);
+            height: fit-content;
+            position: sticky;
+            top: 110px;
+        }
+
+        .sidebar h2 {
+            color: var(--sky-blue);
+            font-size: 1.6rem;
+            margin-bottom: 1.2rem;
+            text-shadow: 0 0 15px var(--sky-blue);
+        }
+
+        .episode-list {
+            max-height: 520px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--sky-blue) #112233;
+        }
+
+        .episode-item {
+            padding: 16px;
+            margin-bottom: 10px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .episode-item:hover {
+            background: rgba(0,212,255,0.25);
+            transform: translateX(12px);
+        }
+
+        .episode-item.active {
+            background: linear-gradient(90deg, var(--sky-blue), var(--glow-pink));
+            color: #001122;
+            box-shadow: 0 0 25px var(--sky-blue);
+        }
+
+        .episode-thumb {
+            width: 64px;
+            height: 64px;
+            background: #112233;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .synopsis {
+            margin-top: 2.5rem;
+            padding: 1.8rem;
+            background: rgba(255,255,255,0.08);
+            border-radius: 20px;
+            line-height: 1.7;
+            font-size: 1.05rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem 0;
+            opacity: 0.7;
+            font-size: 0.95rem;
+        }
+
+        .glow-text {
+            text-shadow: 0 0 20px var(--sky-blue);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            Yosuga no Sora
+        </div>
+        <div class="status">
+            <span style="color:#ff69b4;">●</span> 
+            SKY MODE • 18+ • ULTRA CINEMATIC
+        </div>
+        <div style="font-family:'Playfair Display'; font-size:1.1rem; letter-spacing:2px;">
+            あなただけの空
+        </div>
+    </header>
+
+    <main>
+        <!-- PLAYER -->
+        <div class="player-container">
+            <div class="video-wrapper">
+                <video id="mainVideo" controls autoplay>
+                    <!-- PLACE YOUR OWN EPISODES HERE -->
+                    <source src="yosuga-ep1.mp4" type="video/mp4">
+                    Your browser does not support video.
+                </video>
+
+                <div class="overlay">
+                    <!-- Episode info -->
+                    <div class="episode-header" id="episodeHeader">
+                        <div>
+                            <div class="now-playing" id="episodeTitle">EP 01 • Distant Memories</div>
+                            <div style="color:#ff69b4; font-weight:600;" id="routeInfo">Haruka Arc</div>
+                        </div>
+                        <div class="route-tag" id="episodeJapanese">ハルカナキオク</div>
+                    </div>
+
+                    <!-- Big cinematic subtitle -->
+                    <div id="subtitle" style="text-align:center; margin:0 auto; font-size:1.6rem; font-weight:600; text-shadow:0 0 25px #000000; background:rgba(0,0,0,0.65); padding:18px 40px; border-radius:9999px; max-width:85%; display:none;">
+                    </div>
+
+                    <!-- Cool controls -->
+                    <div class="controls-bar">
+                        <button onclick="togglePlay()" class="btn" id="playBtn">⏸️ Pause</button>
+                        <button onclick="prevEpisode()" class="btn">← Prev</button>
+                        <button onclick="nextEpisode()" class="btn">Next →</button>
+                        <button onclick="randomScene()" class="btn">✦ Random Memory</button>
+                        <button onclick="toggleFullScreen()" class="btn">⛶ Full Sky</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <h2>📼 ROUTES &amp; EPISODES</h2>
+            <div class="episode-list" id="episodeList"></div>
+
+            <div class="synopsis" id="currentSynopsis">
+                <strong>Story:</strong> After tragedy, twins Haruka and Sora move to the countryside. 
+                Four intertwined routes of love, loss, and forbidden skies await you.
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <strong>COOLEST HTML PLAYER EDITION v2.0</strong> • Pure local files • No internet needed<br>
+        <small>Drop your own yosuga-ep1.mp4, yosuga-ep2.mp4 … yosuga-ep12.mp4 in the same folder</small>
+    </footer>
+
+    <script>
+        const episodes = [
+            {id:1, title:"Distant Memories", jp:"ハルカナキオク", route:"Haruka / Shared", desc:"The twins arrive… memories awaken under the sky."},
+            {id:2, title:"Akira Embarrassed", jp:"アキラハズカシ", route:"Akira Arc", desc:"Shy smiles hide deep pain."},
+            {id:3, title:"Indecision", jp:"ツカズハナレズ", route:"Kazuha Arc", desc:"Kazuha’s complicated heart opens."},
+            {id:4, title:"Haruka's Heart", jp:"ハルカズハート", route:"Kazuha Arc", desc:"A summer confession under glowing skies."},
+            {id:5, title:"Darkness Revealed", jp:"ヤミノナカニ", route:"Akira Arc", desc:"Secrets from the past surface."},
+            {id:6, title:"I Won't Give Up", jp:"アキラノココロ", route:"Akira Arc", desc:"Akira fights for happiness."},
+            {id:7, title:"Sinful Maidens", jp:"ツミノオンナ", route:"Nao Arc", desc:"Quiet desires finally break free."},
+            {id:8, title:"Darkened Sky", jp:"クロイソラ", route:"Nao Arc", desc:"The sky turns dark with passion."},
+            {id:9, title:"Distant Feelings", jp:"トオイオモイ", route:"Nao Arc", desc:"Nao and Haruka grow dangerously close."},
+            {id:10,title:"Imitating the Bird's Cry", jp:"トリノナキゴエ", route:"Sora Arc", desc:"Sora’s true feelings explode."},
+            {id:11,title:"The Uncertain Pair", jp:"フタツノカゲ", route:"Sora Arc", desc:"The twins face the forbidden."},
+            {id:12,title:"To the Distant Sky", jp:"トオイソラニ", route:"Sora Arc", desc:"The final sky… their answer."}
+        ];
+
+        let currentIndex = 0;
+
+        function renderEpisodes() {
+            const container = document.getElementById('episodeList');
+            container.innerHTML = '';
+            episodes.forEach((ep, i) => {
+                const div = document.createElement('div');
+                div.className = `episode-item ${i === 0 ? 'active' : ''}`;
+                div.innerHTML = `
+                    <div class="episode-thumb">🌌</div>
+                    <div style="flex:1">
+                        <div style="font-size:0.85rem; opacity:0.7;">EP ${ep.id}</div>
+                        <strong>${ep.title}</strong>
+                        <div style="font-size:0.8rem; opacity:0.75;">${ep.jp}</div>
+                    </div>
+                    <div style="font-size:0.75rem; text-align:right; color:#ff69b4;">${ep.route}</div>
+                `;
+                div.onclick = () => playEpisode(i);
+                container.appendChild(div);
+            });
+        }
+
+        function playEpisode(index) {
+            currentIndex = index;
+            const ep = episodes[index];
+            
+            // Update header
+            document.getElementById('episodeTitle').textContent = `EP ${ep.id} • ${ep.title}`;
+            document.getElementById('routeInfo').textContent = ep.route;
+            document.getElementById('episodeJapanese').textContent = ep.jp;
+            document.getElementById('currentSynopsis').innerHTML = `<strong>Memory:</strong> ${ep.desc}`;
+
+            // Highlight active episode
+            document.querySelectorAll('.episode-item').forEach((el, i) => {
+                el.classList.toggle('active', i === index);
+            });
+
+            // Try to load local file (user must have yosuga-epX.mp4)
+            const video = document.getElementById('mainVideo');
+            video.src = `yosuga-ep${ep.id}.mp4`;
+            video.load();
+            video.play().catch(() => console.log("Episode file not found — add yosuga-ep" + ep.id + ".mp4"));
+
+            // Show cinematic subtitle
+            const sub = document.getElementById('subtitle');
+            sub.textContent = ep.desc;
+            sub.style.display = 'block';
+            setTimeout(() => sub.style.display = 'none', 5000);
+        }
+
+        function togglePlay() {
+            const video = document.getElementById('mainVideo');
+            const btn = document.getElementById('playBtn');
+            if (video.paused) {
+                video.play();
+                btn.innerHTML = '⏸️ Pause';
+            } else {
+                video.pause();
+                btn.innerHTML = '▶️ Play';
+            }
+        }
+
+        function nextEpisode() {
+            if (currentIndex < episodes.length - 1) playEpisode(currentIndex + 1);
+            else alert("🌌 You have reached the end of every sky… Thank you for watching.");
+        }
+
+        function prevEpisode() {
+            if (currentIndex > 0) playEpisode(currentIndex - 1);
+        }
+
+        function randomScene() {
+            const random = Math.floor(Math.random() * episodes.length);
+            playEpisode(random);
+            
+            // Flash effect
+            const video = document.getElementById('mainVideo');
+            video.style.filter = 'brightness(2) contrast(1.5) hue-rotate(20deg)';
+            setTimeout(() => video.style.filter = '', 800);
+        }
+
+        function toggleFullScreen() {
+            const container = document.querySelector('.player-container');
+            if (!document.fullscreenElement) {
+                container.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // Sakura storm (way more petals)
+        function createSakura() {
+            const petal = document.createElement('div');
+            petal.className = 'sakura';
+            petal.textContent = Math.random() > 0.5 ? '🌸' : '🌺';
+            petal.style.left = Math.random() * 100 + 'vw';
+            petal.style.animationDuration = (Math.random() * 7 + 5) + 's';
+            petal.style.fontSize = (Math.random() * 1.8 + 1.2) + 'rem';
+            petal.style.opacity = Math.random() * 0.9 + 0.3;
+            document.body.appendChild(petal);
+            setTimeout(() => petal.remove(), 14000);
+        }
+
+        // Floating clouds
+        function createCloud() {
+            const cloud = document.createElement('div');
+            cloud.className = 'cloud';
+            cloud.style.width = (Math.random() * 300 + 150) + 'px';
+            cloud.style.height = (Math.random() * 80 + 40) + 'px';
+            cloud.style.left = Math.random() * 100 + 'vw';
+            cloud.style.top = Math.random() * 40 + '%';
+            cloud.style.animationDuration = (Math.random() * 80 + 60) + 's';
+            document.body.appendChild(cloud);
+            setTimeout(() => cloud.remove(), 150000);
+        }
+
+        window.onload = () => {
+            renderEpisodes();
+            playEpisode(0); // start with EP 1
+
+            // Sakura rain
+            setInterval(() => {
+                if (Math.random() > 0.3) createSakura();
+            }, 35);
+
+            // Slow clouds
+            for (let i = 0; i < 6; i++) createCloud();
+            setInterval(createCloud, 12000);
+
+            console.log('%c🌌 Yosuga no Sora ULTRA COOL Edition loaded! Just add your episode files and enjoy the sky.', 'color:#00d4ff; font-size:18px; font-weight:bold');
+        };
+    </script>
+</body>
+</html>
